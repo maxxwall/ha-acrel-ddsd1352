@@ -22,10 +22,23 @@
 
 ## 安装
 
-### HACS（推荐）
+### 一键加入商店（Home Assistant 2026.12 及以上）
+
+[![一键添加到 Home Assistant 商店](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=maxxwall&repository=ha-acrel-ddsd1352&category=integration)
+
+Home Assistant **2026.11 起内置 Marketplace（商店），已取代 HACS**。点击上方徽章可直接跳转到你的 HA 实例，把本仓库加入商店并安装：
+
+1. 点击徽章 → 确认把 `maxxwall/ha-acrel-ddsd1352` 添加到商店
+2. 进入 **设置 → Marketplace**，找到 **Acrel DDSD1352 Energy Meter (Full)**，点「安装」
+3. 若提示重启则重启 Home Assistant；多数情况安装完会直接弹出配置向导
+4. 若未弹出，到 **设置 → 设备与服务 → 添加集成**，搜索「DDSD1352」
+
+> 手动方式：设置 → Marketplace → 右上角「从链接添加」，填入 `https://github.com/maxxwall/ha-acrel-ddsd1352`，类别选「集成」。
+
+### HACS（Home Assistant 2026.10 及更早）
 
 1. HACS → 集成 → 右上角 ⋮ → 自定义存储库
-2. 填入本仓库地址，类别选「集成」
+2. 填入 `https://github.com/maxxwall/ha-acrel-ddsd1352`，类别选「集成」
 3. 安装后重启 Home Assistant
 4. 设置 → 设备与服务 → 添加集成 → 搜索「DDSD1352」
 
@@ -104,4 +117,9 @@ DDSD1352 规格：**4 个时区、2 套基本时段表（各 14 段）、4 种�
 
 ## 版本
 
-- `1.0.0` — 初始版本（完整版）
+- `1.1.0` — 拆分为独立完整版仓库（精简只读版移至 `ha-acrel-ddsd1352-lite`）
+- `1.0.0` — 初始版本（完整版 + 精简只读版同仓库）
+
+## 生成说明
+
+本集成由 **DeepSeek** 与 **WorkBuddy** 协作生成。
