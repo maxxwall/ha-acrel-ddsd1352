@@ -50,8 +50,12 @@ WORD_ORDER_OPTIONS = [
 # 配置探测不像运行期 coordinator 那样持续轮询，首帧易丢失。
 # 该重试对所有链路生效：本地串口、串口转 TCP、Modbus TCP 网关都包含；
 # 只有本地串口额外做 os.open 自检，网关没有本地设备节点可检查。
-_PROBE_RETRIES = 2
-_PROBE_RETRY_DELAY = 0.15
+# 关键：每轮重试都会重建 Modbus 连接（重新进入 async_get_temporary_unit）。
+# modbus_connection 的连接失败后不会在同一 unit 上下文内自动重连；对网关或
+# 串口转 TCP，首帧丢失/连接被拒后同一 unit 里的后续读取只会复用坏连接而全部
+# 失败。重建连接与用户反复点提交等价，但在一次提交内自动完成。
+_PROBE_RETRIES = 3
+_PROBE_RETRY_DELAY = 0.3
 # 探测候选寄存器：优先用实测稳定可读的基础块，最后回退到电压寄存器。
 # 依次尝试，任意一个读到数据即判定连接成功。
 _PROBE_CANDIDATES = (0x0012, 0x0000, 0x000B)
@@ -166,56 +170,71 @@ def _schema_for(link_type: str) -> probatio.Schema:
 async def _async_probe(hass: HomeAssistant, data: Mapping[str, Any]) -> tuple[bool, bool]:
     params = create_modbus_params(data)
     # 本地串口先在 HA 进程内自检，拿到 tmodbus 包装掉的真实 errno。
+    # 自检只做一次；真正的连接建立放在下面的重试循环里。
     if data.get(CONF_LINK_TYPE) == LINK_SERIAL:
         await _check_serial_access(data[CONF_DEVICE])
 
-    async with async_get_temporary_unit(hass, params, data[CONF_UNIT_ID]) as unit:
-        unit.require_timeout(DEFAULT_TIMEOUT)
+    # 重试必须覆盖「建立连接」这一步：把 async_get_temporary_unit 放进循环，
+    # 每轮都拿一个全新的 unit（对 TCP/串口转 TCP 即重建 socket）。这样网关
+    # 丢首帧或拒连后，下一次尝试不会复用已经坏掉的连接。
+    words: list[int] | None = None
+    last_error: Exception | None = None
+    has_tariff = True
+    has_eight_tariff = True
 
-        # 逐个候选寄存器探测，任意一个读到数据即说明链路与从站地址正确。
-        # 每个候选之间不额外等待，由 modbus_connection 自身做帧间隔控制。
-        words: list[int] | None = None
-        last_error: Exception | None = None
-        for attempt in range(1, _PROBE_RETRIES + 1):
-            for address in _PROBE_CANDIDATES:
-                try:
-                    result = await unit.read_holding_registers(address, 1)
-                except ModbusError as err:
-                    # 单个寄存器不支持（非法地址等）不代表整条链路不通，
-                    # 继续试下一个候选；真正的断链/超时会在下一轮重试。
-                    last_error = err
-                    _LOGGER.debug(
-                        "DDSD1352 探测寄存器 0x%04X 失败（第 %d/%d 次）: %s",
-                        address, attempt, _PROBE_RETRIES, err,
-                    )
-                    continue
-                if result:
-                    words = result
-                    break
-                last_error = HomeAssistantError(f"寄存器 0x{address:04X} 未返回数据")
-            if words:
-                break
-            if attempt < _PROBE_RETRIES:
-                # 首帧丢失通常只影响首次请求，短暂等待后重试。
-                await asyncio.sleep(_PROBE_RETRY_DELAY)
-
-        if not words:
-            raise HomeAssistantError(f"电表未响应探测读取: {last_error}")
-
-        # 可选功能块：读不到只表示电表不带该功能，不影响连接判定。
-        has_tariff = True
-        has_eight_tariff = True
+    for attempt in range(1, _PROBE_RETRIES + 1):
         try:
-            await unit.read_holding_registers(0x007C, 1)
-        except ModbusError as err:
-            _LOGGER.debug("DDSD1352 未响应基本复费率寄存器 0x007C: %s", err)
-            has_tariff = False
-        try:
-            await unit.read_holding_registers(0xE200, 1)
-        except ModbusError as err:
-            _LOGGER.debug("DDSD1352 未响应八费率寄存器 0xE200: %s", err)
-            has_eight_tariff = False
-        return has_tariff, has_eight_tariff
+            async with async_get_temporary_unit(hass, params, data[CONF_UNIT_ID]) as unit:
+                unit.require_timeout(DEFAULT_TIMEOUT)
+
+                # 逐个候选寄存器探测，任意一个读到数据即说明链路与从站地址正确。
+                for address in _PROBE_CANDIDATES:
+                    try:
+                        result = await unit.read_holding_registers(address, 1)
+                    except ModbusError as err:
+                        # 单个寄存器不支持（非法地址等）不代表整条链路不通，
+                        # 继续试下一个候选；真正的断链/超时交给下一轮重建连接。
+                        last_error = err
+                        _LOGGER.debug(
+                            "DDSD1352 探测寄存器 0x%04X 失败（第 %d/%d 次）: %s",
+                            address, attempt, _PROBE_RETRIES, err,
+                        )
+                        continue
+                    if result:
+                        words = result
+                        break
+                    last_error = HomeAssistantError(f"寄存器 0x{address:04X} 未返回数据")
+
+                # 可选功能块：读不到只表示电表不带该功能，不影响连接判定。
+                if words:
+                    try:
+                        await unit.read_holding_registers(0x007C, 1)
+                    except ModbusError as err:
+                        _LOGGER.debug("DDSD1352 未响应基本复费率寄存器 0x007C: %s", err)
+                        has_tariff = False
+                    try:
+                        await unit.read_holding_registers(0xE200, 1)
+                    except ModbusError as err:
+                        _LOGGER.debug("DDSD1352 未响应八费率寄存器 0xE200: %s", err)
+                        has_eight_tariff = False
+        except (ModbusError, HomeAssistantError, OSError) as err:
+            # 连接建立阶段本身失败（例如 could not connect to host:port）。
+            # 旧版在 async with 之外重试，连不进上下文，只能靠用户反复提交。
+            last_error = err
+            _LOGGER.debug(
+                "DDSD1352 第 %d/%d 次连接探测失败: %s",
+                attempt, _PROBE_RETRIES, err,
+            )
+
+        if words:
+            break
+        if attempt < _PROBE_RETRIES:
+            # 首帧丢失通常只影响首次请求，短暂等待后重建连接重试。
+            await asyncio.sleep(_PROBE_RETRY_DELAY)
+
+    if not words:
+        raise HomeAssistantError(f"电表未响应探测读取: {last_error}")
+    return has_tariff, has_eight_tariff
 
 class DDSD1352ConfigFlow(ConfigFlow, domain=DOMAIN):
     VERSION = 1
