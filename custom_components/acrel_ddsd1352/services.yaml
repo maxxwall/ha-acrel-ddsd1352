@@ -1,0 +1,186 @@
+write_register:
+  name: 写入保持寄存器
+  description: 向说明书中标记为 R/W 的单个 16 位保持寄存器写入数值。
+  target:
+    device:
+      integration: acrel_ddsd1352
+    entity:
+      integration: acrel_ddsd1352
+  fields:
+    address:
+      name: 寄存器地址
+      description: 十六进制（如 0x0015）或十进制地址。
+      required: true
+      example: "0x0015"
+      selector:
+        text:
+    value:
+      name: 数值
+      description: 0 至 65535 之间的整数。
+      required: true
+      example: 2401
+      selector:
+        number:
+          min: 0
+          max: 65535
+          mode: box
+
+set_datetime:
+  name: 设置电表时钟
+  description: 写入年月日/日时/分秒三个寄存器。仅配置，不读取电表时钟。
+  target:
+    device:
+      integration: acrel_ddsd1352
+  fields:
+    datetime:
+      name: 日期时间
+      description: ISO 格式日期时间。
+      required: true
+      example: "2026-12-06T09:30:00"
+      selector:
+        datetime:
+
+set_communication:
+  name: 设置通信参数
+  description: 写入 0015H 和可选的 0048H 校验方式。
+  target:
+    device:
+      integration: acrel_ddsd1352
+  fields:
+    unit_id:
+      name: MODBUS 地址
+      required: true
+      selector:
+        number:
+          min: 1
+          max: 247
+    baudrate:
+      name: 波特率
+      required: true
+      selector:
+        select:
+          options: ["9600", "4800", "2400", "1200"]
+    parity:
+      name: 校验方式
+      required: false
+      selector:
+        select:
+          options:
+            - value: N
+              label: 无校验
+            - value: O
+              label: 奇校验
+            - value: E
+              label: 偶校验
+
+set_timezone:
+  name: 设置时区表
+  description: 写入时区起始日期和时段表号。
+  target:
+    device:
+      integration: acrel_ddsd1352
+  fields:
+    zone:
+      name: 时区序号
+      required: true
+      selector:
+        number:
+          min: 1
+          max: 14
+    table:
+      name: 时段表号
+      required: true
+      selector:
+        number:
+          min: 1
+          max: 8
+    month:
+      name: 起始月
+      required: true
+      selector:
+        number:
+          min: 1
+          max: 12
+    day:
+      name: 起始日
+      required: true
+      selector:
+        number:
+          min: 1
+          max: 31
+    extended:
+      name: 使用八费率时区表
+      required: false
+      default: false
+      selector:
+        boolean:
+
+set_tariff_slot:
+  name: 设置日时段
+  description: 写入一套时段表中的某个时段。
+  target:
+    device:
+      integration: acrel_ddsd1352
+  fields:
+    table:
+      name: 时段表号
+      required: true
+      selector:
+        number:
+          min: 1
+          max: 8
+    slot:
+      name: 时段序号
+      required: true
+      selector:
+        number:
+          min: 1
+          max: 14
+    rate:
+      name: 费率号
+      required: true
+      selector:
+        number:
+          min: 0
+          max: 8
+    hour:
+      name: 起始时
+      required: true
+      selector:
+        number:
+          min: 0
+          max: 23
+    minute:
+      name: 起始分
+      required: true
+      selector:
+        number:
+          min: 0
+          max: 59
+    extended:
+      name: 使用八费率时段表
+      required: false
+      default: false
+      selector:
+        boolean:
+
+request_refresh:
+  name: 立即刷新数据
+  description: 请求下一次 MODBUS 轮询。
+  target:
+    device:
+      integration: acrel_ddsd1352
+
+enable_default_disabled_entities:
+  name: 启用所有默认禁用的实体
+  description: 一键启用本集成中所有被集成默认禁用的实体。
+  target:
+    device:
+      integration: acrel_ddsd1352
+
+disable_default_disabled_entities:
+  name: 禁用所有默认禁用的实体
+  description: 一键将本集成中所有"默认为禁用"的实体恢复为默认状态。
+  target:
+    device:
+      integration: acrel_ddsd1352

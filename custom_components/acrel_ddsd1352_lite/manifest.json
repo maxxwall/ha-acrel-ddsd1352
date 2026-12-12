@@ -1,0 +1,13 @@
+{
+  "domain": "acrel_ddsd1352_lite",
+  "name": "安科瑞 DDSD1352 电能表 (精简只读版)",
+  "codeowners": [],
+  "config_flow": true,
+  "dependencies": ["modbus"],
+  "documentation": "https://www.acrel.cn/",
+  "integration_type": "device",
+  "iot_class": "local_polling",
+  "requirements": ["modbus-connection[tmodbus]==4.12.8"],
+  "version": "1.0.0",
+  "homeassistant": "2026.12.0"
+}

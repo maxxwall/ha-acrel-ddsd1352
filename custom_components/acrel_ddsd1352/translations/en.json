@@ -1,0 +1,86 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Add Acrel DDSD1352 meter",
+        "description": "Choose how the meter is connected.",
+        "menu_options": {
+          "tcp": "Modbus TCP / protocol gateway",
+          "serial_tcp": "Serial server (RTU over TCP)",
+          "serial": "Local serial port (RS485)"
+        }
+      },
+      "tcp": {
+        "title": "Modbus TCP connection",
+        "data": {
+          "host": "Host",
+          "port": "Port",
+          "unit_id": "Modbus unit ID (1-247)"
+        }
+      },
+      "serial_tcp": {
+        "title": "Serial server connection",
+        "description": "The serial server forwards raw RS485 bytes over TCP.",
+        "data": {
+          "host": "Serial server host",
+          "port": "Port",
+          "unit_id": "Modbus unit ID (1-247)"
+        }
+      },
+      "serial": {
+        "title": "Local serial connection",
+        "data": {
+          "device": "Serial device",
+          "baudrate": "Baud rate",
+          "parity": "Parity",
+          "stopbits": "Stop bits",
+          "unit_id": "Modbus unit ID (1-247)"
+        }
+      },
+      "reconfigure": {
+        "title": "Reconfigure connection",
+        "data": {
+          "host": "Host",
+          "port": "Port",
+          "device": "Serial device",
+          "baudrate": "Baud rate",
+          "parity": "Parity",
+          "stopbits": "Stop bits",
+          "unit_id": "Modbus unit ID (1-247)"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Cannot reach the meter.",
+      "serial_not_found": "Serial device not found. If HA runs in a container/VM, map the USB device into HA (Docker: --device=/dev/ttyUSB0), or use the stable /dev/serial/by-id/ path.",
+      "serial_permission": "Permission denied opening the serial port. Add the HA user to the dialout group and restart HA; containers also need serial access granted.",
+      "serial_busy": "Serial port is busy. Close mbpoll or any other program using /dev/ttyUSB0 before adding the integration.",
+      "serial_open_failed": "Could not open the serial port. Check the device path and driver."
+    },
+    "abort": {
+      "already_configured": "This meter is already configured.",
+      "unique_id_mismatch": "This connection does not match the configured meter.",
+      "reconfigure_successful": "Connection settings updated."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "DDSD1352 options",
+        "description": "Adjust polling, word order and optional tariff register blocks.",
+        "data": {
+          "scan_interval": "Scan interval (milliseconds, default 1000)",
+          "timeout": "Request timeout (seconds)",
+          "word_order": "32-bit word order",
+          "packed_high_first": "Packed bytes: high byte first",
+          "enable_history": "Read historical energy registers",
+          "enable_tariff": "Read basic tariff registers",
+          "enable_eight_tariff": "Read eight-tariff registers"
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "cannot_connect": "Cannot reach the meter."
+  }
+}

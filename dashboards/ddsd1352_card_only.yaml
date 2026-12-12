@@ -1,0 +1,293 @@
+type: vertical-stack
+cards:
+  # 顶部：监视区 + 电表时钟
+  - type: horizontal-stack
+    cards:
+      - type: entities
+        title: 监视 (基础数据)
+        entities:
+          - entity: sensor.an_ke_rui_ddsd1352_dian_ya_2
+            name: 电压 (U)
+          - entity: sensor.an_ke_rui_ddsd1352_dian_liu_2
+            name: 电流 (I)
+          - entity: sensor.an_ke_rui_ddsd1352_you_gong_gong_lu_2
+            name: 有功功率 (P)
+          - entity: sensor.an_ke_rui_ddsd1352_pin_lu_2
+            name: 频率 (F)
+      - type: entities
+        title: 电表时钟
+        entities:
+          - entity: sensor.an_ke_rui_ddsd1352_dian_biao_shi_zhong
+            name: 当前时间
+          - entity: datetime.an_ke_rui_ddsd1352_she_zhi_dian_biao_shi_zhong_2
+            name: 设置时间
+  # 下方：复费率设置（网格布局）
+  - type: grid
+    columns: 2
+    square: false
+    cards:
+      - type: entities
+        title: 时区表
+        entities:
+          - type: section
+            label: "时区 1"
+          - entity: select.an_ke_rui_ddsd1352_shi_qu_1_shi_duan_biao
+            name: 时段表
+          - entity: number.an_ke_rui_ddsd1352_shi_qu_1_yue
+            name: 月
+          - entity: number.an_ke_rui_ddsd1352_shi_qu_1_ri
+            name: 日
+          - type: section
+            label: "时区 2"
+          - entity: select.an_ke_rui_ddsd1352_shi_qu_2_shi_duan_biao
+            name: 时段表
+          - entity: number.an_ke_rui_ddsd1352_shi_qu_2_yue
+            name: 月
+          - entity: number.an_ke_rui_ddsd1352_shi_qu_2_ri
+            name: 日
+          - type: section
+            label: "时区 3"
+          - entity: select.an_ke_rui_ddsd1352_shi_qu_3_shi_duan_biao
+            name: 时段表
+          - entity: number.an_ke_rui_ddsd1352_shi_qu_3_yue
+            name: 月
+          - entity: number.an_ke_rui_ddsd1352_shi_qu_3_ri
+            name: 日
+          - type: section
+            label: "时区 4"
+          - entity: select.an_ke_rui_ddsd1352_shi_qu_4_shi_duan_biao
+            name: 时段表
+          - entity: number.an_ke_rui_ddsd1352_shi_qu_4_yue
+            name: 月
+          - entity: number.an_ke_rui_ddsd1352_shi_qu_4_ri
+            name: 日
+      - type: entities
+        title: 时段表 1
+        entities:
+          - type: section
+            label: "1"
+          - entity: select.an_ke_rui_ddsd1352_shi_duan_biao_1_shi_duan_1_fei_lu
+            name: 费率
+          - entity: number.an_ke_rui_ddsd1352_biao_1_duan_1_shi
+            name: 时
+          - entity: number.an_ke_rui_ddsd1352_biao_1_duan_1_fen
+            name: 分
+          - type: section
+            label: "2"
+          - entity: select.an_ke_rui_ddsd1352_shi_duan_biao_1_shi_duan_2_fei_lu
+            name: 费率
+          - entity: number.an_ke_rui_ddsd1352_biao_1_duan_2_shi
+            name: 时
+          - entity: number.an_ke_rui_ddsd1352_biao_1_duan_2_fen
+            name: 分
+          - type: section
+            label: "3"
+          - entity: select.an_ke_rui_ddsd1352_shi_duan_biao_1_shi_duan_3_fei_lu
+            name: 费率
+          - entity: number.an_ke_rui_ddsd1352_biao_1_duan_3_shi
+            name: 时
+          - entity: number.an_ke_rui_ddsd1352_biao_1_duan_3_fen
+            name: 分
+          - type: section
+            label: "4"
+          - entity: select.an_ke_rui_ddsd1352_shi_duan_biao_1_shi_duan_4_fei_lu
+            name: 费率
+          - entity: number.an_ke_rui_ddsd1352_biao_1_duan_4_shi
+            name: 时
+          - entity: number.an_ke_rui_ddsd1352_biao_1_duan_4_fen
+            name: 分
+          - type: section
+            label: "5"
+          - entity: select.an_ke_rui_ddsd1352_shi_duan_biao_1_shi_duan_5_fei_lu
+            name: 费率
+          - entity: number.an_ke_rui_ddsd1352_biao_1_duan_5_shi
+            name: 时
+          - entity: number.an_ke_rui_ddsd1352_biao_1_duan_5_fen
+            name: 分
+          - type: section
+            label: "6"
+          - entity: select.an_ke_rui_ddsd1352_shi_duan_biao_1_shi_duan_6_fei_lu
+            name: 费率
+          - entity: number.an_ke_rui_ddsd1352_biao_1_duan_6_shi
+            name: 时
+          - entity: number.an_ke_rui_ddsd1352_biao_1_duan_6_fen
+            name: 分
+          - type: section
+            label: "7"
+          - entity: select.an_ke_rui_ddsd1352_shi_duan_biao_1_shi_duan_7_fei_lu
+            name: 费率
+          - entity: number.an_ke_rui_ddsd1352_biao_1_duan_7_shi
+            name: 时
+          - entity: number.an_ke_rui_ddsd1352_biao_1_duan_7_fen
+            name: 分
+          - type: section
+            label: "8"
+          - entity: select.an_ke_rui_ddsd1352_shi_duan_biao_1_shi_duan_8_fei_lu
+            name: 费率
+          - entity: number.an_ke_rui_ddsd1352_biao_1_duan_8_shi
+            name: 时
+          - entity: number.an_ke_rui_ddsd1352_biao_1_duan_8_fen
+            name: 分
+          - type: section
+            label: "9"
+          - entity: select.an_ke_rui_ddsd1352_shi_duan_biao_1_shi_duan_9_fei_lu
+            name: 费率
+          - entity: number.an_ke_rui_ddsd1352_biao_1_duan_9_shi
+            name: 时
+          - entity: number.an_ke_rui_ddsd1352_biao_1_duan_9_fen
+            name: 分
+          - type: section
+            label: "10"
+          - entity: select.an_ke_rui_ddsd1352_shi_duan_biao_1_shi_duan_10_fei_lu
+            name: 费率
+          - entity: number.an_ke_rui_ddsd1352_biao_1_duan_10_shi
+            name: 时
+          - entity: number.an_ke_rui_ddsd1352_biao_1_duan_10_fen
+            name: 分
+          - type: section
+            label: "11"
+          - entity: select.an_ke_rui_ddsd1352_shi_duan_biao_1_shi_duan_11_fei_lu
+            name: 费率
+          - entity: number.an_ke_rui_ddsd1352_biao_1_duan_11_shi
+            name: 时
+          - entity: number.an_ke_rui_ddsd1352_biao_1_duan_11_fen
+            name: 分
+          - type: section
+            label: "12"
+          - entity: select.an_ke_rui_ddsd1352_shi_duan_biao_1_shi_duan_12_fei_lu
+            name: 费率
+          - entity: number.an_ke_rui_ddsd1352_biao_1_duan_12_shi
+            name: 时
+          - entity: number.an_ke_rui_ddsd1352_biao_1_duan_12_fen
+            name: 分
+          - type: section
+            label: "13"
+          - entity: select.an_ke_rui_ddsd1352_shi_duan_biao_1_shi_duan_13_fei_lu
+            name: 费率
+          - entity: number.an_ke_rui_ddsd1352_biao_1_duan_13_shi
+            name: 时
+          - entity: number.an_ke_rui_ddsd1352_biao_1_duan_13_fen
+            name: 分
+          - type: section
+            label: "14"
+          - entity: select.an_ke_rui_ddsd1352_shi_duan_biao_1_shi_duan_14_fei_lu
+            name: 费率
+          - entity: number.an_ke_rui_ddsd1352_biao_1_duan_14_shi
+            name: 时
+          - entity: number.an_ke_rui_ddsd1352_biao_1_duan_14_fen
+            name: 分
+      - type: entities
+        title: 时段表 2
+        entities:
+          - type: section
+            label: "1"
+          - entity: select.an_ke_rui_ddsd1352_shi_duan_biao_2_shi_duan_1_fei_lu
+            name: 费率
+          - entity: number.an_ke_rui_ddsd1352_biao_2_duan_1_shi
+            name: 时
+          - entity: number.an_ke_rui_ddsd1352_biao_2_duan_1_fen
+            name: 分
+          - type: section
+            label: "2"
+          - entity: select.an_ke_rui_ddsd1352_shi_duan_biao_2_shi_duan_2_fei_lu
+            name: 费率
+          - entity: number.an_ke_rui_ddsd1352_biao_2_duan_2_shi
+            name: 时
+          - entity: number.an_ke_rui_ddsd1352_biao_2_duan_2_fen
+            name: 分
+          - type: section
+            label: "3"
+          - entity: select.an_ke_rui_ddsd1352_shi_duan_biao_2_shi_duan_3_fei_lu
+            name: 费率
+          - entity: number.an_ke_rui_ddsd1352_biao_2_duan_3_shi
+            name: 时
+          - entity: number.an_ke_rui_ddsd1352_biao_2_duan_3_fen
+            name: 分
+          - type: section
+            label: "4"
+          - entity: select.an_ke_rui_ddsd1352_shi_duan_biao_2_shi_duan_4_fei_lu
+            name: 费率
+          - entity: number.an_ke_rui_ddsd1352_biao_2_duan_4_shi
+            name: 时
+          - entity: number.an_ke_rui_ddsd1352_biao_2_duan_4_fen
+            name: 分
+          - type: section
+            label: "5"
+          - entity: select.an_ke_rui_ddsd1352_shi_duan_biao_2_shi_duan_5_fei_lu
+            name: 费率
+          - entity: number.an_ke_rui_ddsd1352_biao_2_duan_5_shi
+            name: 时
+          - entity: number.an_ke_rui_ddsd1352_biao_2_duan_5_fen
+            name: 分
+          - type: section
+            label: "6"
+          - entity: select.an_ke_rui_ddsd1352_shi_duan_biao_2_shi_duan_6_fei_lu
+            name: 费率
+          - entity: number.an_ke_rui_ddsd1352_biao_2_duan_6_shi
+            name: 时
+          - entity: number.an_ke_rui_ddsd1352_biao_2_duan_6_fen
+            name: 分
+          - type: section
+            label: "7"
+          - entity: select.an_ke_rui_ddsd1352_shi_duan_biao_2_shi_duan_7_fei_lu
+            name: 费率
+          - entity: number.an_ke_rui_ddsd1352_biao_2_duan_7_shi
+            name: 时
+          - entity: number.an_ke_rui_ddsd1352_biao_2_duan_7_fen
+            name: 分
+          - type: section
+            label: "8"
+          - entity: select.an_ke_rui_ddsd1352_shi_duan_biao_2_shi_duan_8_fei_lu
+            name: 费率
+          - entity: number.an_ke_rui_ddsd1352_biao_2_duan_8_shi
+            name: 时
+          - entity: number.an_ke_rui_ddsd1352_biao_2_duan_8_fen
+            name: 分
+          - type: section
+            label: "9"
+          - entity: select.an_ke_rui_ddsd1352_shi_duan_biao_2_shi_duan_9_fei_lu
+            name: 费率
+          - entity: number.an_ke_rui_ddsd1352_biao_2_duan_9_shi
+            name: 时
+          - entity: number.an_ke_rui_ddsd1352_biao_2_duan_9_fen
+            name: 分
+          - type: section
+            label: "10"
+          - entity: select.an_ke_rui_ddsd1352_shi_duan_biao_2_shi_duan_10_fei_lu
+            name: 费率
+          - entity: number.an_ke_rui_ddsd1352_biao_2_duan_10_shi
+            name: 时
+          - entity: number.an_ke_rui_ddsd1352_biao_2_duan_10_fen
+            name: 分
+          - type: section
+            label: "11"
+          - entity: select.an_ke_rui_ddsd1352_shi_duan_biao_2_shi_duan_11_fei_lu
+            name: 费率
+          - entity: number.an_ke_rui_ddsd1352_biao_2_duan_11_shi
+            name: 时
+          - entity: number.an_ke_rui_ddsd1352_biao_2_duan_11_fen
+            name: 分
+          - type: section
+            label: "12"
+          - entity: select.an_ke_rui_ddsd1352_shi_duan_biao_2_shi_duan_12_fei_lu
+            name: 费率
+          - entity: number.an_ke_rui_ddsd1352_biao_2_duan_12_shi
+            name: 时
+          - entity: number.an_ke_rui_ddsd1352_biao_2_duan_12_fen
+            name: 分
+          - type: section
+            label: "13"
+          - entity: select.an_ke_rui_ddsd1352_shi_duan_biao_2_shi_duan_13_fei_lu
+            name: 费率
+          - entity: number.an_ke_rui_ddsd1352_biao_2_duan_13_shi
+            name: 时
+          - entity: number.an_ke_rui_ddsd1352_biao_2_duan_13_fen
+            name: 分
+          - type: section
+            label: "14"
+          - entity: select.an_ke_rui_ddsd1352_shi_duan_biao_2_shi_duan_14_fei_lu
+            name: 费率
+          - entity: number.an_ke_rui_ddsd1352_biao_2_duan_14_shi
+            name: 时
+          - entity: number.an_ke_rui_ddsd1352_biao_2_duan_14_fen
+            name: 分
