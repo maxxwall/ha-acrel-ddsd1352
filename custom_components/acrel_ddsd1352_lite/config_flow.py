@@ -46,7 +46,8 @@ WORD_ORDER_OPTIONS = [
     SelectOptionDict(value=WORD_ORDER_LITTLE, label="低字在前 (CDAB)"),
 ]
 
-# 精简版只读基础块，探测逻辑同样做有限重试，避免 USB-RS485 首帧丢失误报。
+# 精简版只读基础块；探测重试对所有链路生效，包含本地串口与 TCP 网关。
+# 首帧丢失并非 USB-RS485 独有，部分串口服务器/Modbus TCP 网关同样会丢首帧。
 _PROBE_RETRIES = 2
 _PROBE_RETRY_DELAY = 0.15
 _PROBE_CANDIDATES = (0x0012, 0x0000, 0x000B)

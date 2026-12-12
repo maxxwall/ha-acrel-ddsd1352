@@ -64,26 +64,28 @@ class DDSD1352Coordinator(DataUpdateCoordinator[UpdateReport]):
         )
 
     async def _async_update_data(self) -> UpdateReport:
-        if self.data is None:
-            # 首帧可能丢失，短暂等待后重试一次。
-            try:
-                return await self._async_poll_once()
-            except (ModbusConnectionError, ModbusTimeoutError, UpdateFailed) as err:
-                _LOGGER.debug("%s: 首次轮询失败（疑似首帧丢失），%.0fms 后重试", self.name, _FIRST_FRAME_RETRY_DELAY * 1000)
-                await asyncio.sleep(_FIRST_FRAME_RETRY_DELAY)
-                try:
-                    return await self._async_poll_once()
-                except (ModbusConnectionError, ModbusTimeoutError) as retry_err:
-                    raise UpdateFailed(f"电能表无响应: {retry_err}") from retry_err
-                except ModbusError as retry_err:
-                    raise UpdateFailed(f"MODBUS 通信错误: {retry_err}") from retry_err
-            except ModbusError as err:
-                raise UpdateFailed(f"MODBUS 通信错误: {err}") from err
+        return await self._async_poll_with_retry()
 
+    async def _async_poll_with_retry(self) -> UpdateReport:
+        """轮询一次；遇到首帧丢失类失败时重试一次。
+
+        精简版同样支持本地串口、串口转 TCP 与 Modbus TCP。部分 TCP 网关会在
+        连接建立或从空闲唤醒后丢失第一帧，因此重试不按链路类型裁剪。
+        """
         try:
             return await self._async_poll_once()
-        except (ModbusConnectionError, ModbusTimeoutError) as err:
-            raise UpdateFailed(f"电能表无响应: {err}") from err
+        except (ModbusConnectionError, ModbusTimeoutError, UpdateFailed) as err:
+            _LOGGER.debug(
+                "%s: 轮询无响应 %s（疑似首帧丢失，含 TCP 网关），%.0fms 后重试",
+                self.name, err, _FIRST_FRAME_RETRY_DELAY * 1000,
+            )
+            await asyncio.sleep(_FIRST_FRAME_RETRY_DELAY)
+            try:
+                return await self._async_poll_once()
+            except (ModbusConnectionError, ModbusTimeoutError, UpdateFailed) as retry_err:
+                raise UpdateFailed(f"电能表无响应: {retry_err}") from retry_err
+            except ModbusError as retry_err:
+                raise UpdateFailed(f"MODBUS 通信错误: {retry_err}") from retry_err
         except ModbusError as err:
             raise UpdateFailed(f"MODBUS 通信错误: {err}") from err
 

@@ -49,7 +49,7 @@
 
 添加时会探测电表寄存器以验证连接：
 
-- 探测带有限重试，规避 USB-RS485 首帧丢失导致的误报
+- 探测带有限重试，规避 USB-RS485 与 TCP 网关首帧丢失导致的误报
 - 本地串口会先做可访问性自检，把「设备不存在 / 权限不足 / 被占用」明确区分提示
 
 ### 容器 / Docker 注意事项
@@ -86,6 +86,8 @@ services:
 - `request_refresh` 请求立即刷新
 - `enable_default_disabled_entities` / `disable_default_disabled_entities` 批量启用 / 禁用默认关闭的配置实体
 
+> `request_refresh`、`enable_default_disabled_entities`、`disable_default_disabled_entities` 无目标字段，直接执行即可（作用于全部已加载电表）；写寄存器 / 设置类服务通过「目标电表」字段（device selector）选择 DDSD1352 设备。
+
 > 复费率相关的 number / select / datetime 实体默认禁用。完整版用户若看不到时区/时段表实体，调用一次 `acrel_ddsd1352.enable_default_disabled_entities` 即可。
 
 ## 仪表板示例
@@ -99,6 +101,8 @@ services:
 > 实体 ID 由设备名称按中文拼音生成（如 `sensor.an_ke_rui_ddsd1352_dian_ya`），以你 HA 里的实际 ID 为准。
 
 ## 寄存器参考
+
+完整地址表（协议地址、`mbpoll -r` 1-based 地址、字节布局、lite 读取范围）见 [REGISTERS.md](REGISTERS.md)。
 
 基于 DDSD1352 说明书（V2.9）：基础数据 `0000–0011H`、时钟 `0012–0014H`、通信 `0015H`、校验方式 `0048H`、基本时区表 `007C–0081H`、第一套时段表 `0082–0096H`、第二套 `0097–00ABH`、八费率 `E000H` 起。
 

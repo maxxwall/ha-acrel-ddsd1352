@@ -3,11 +3,14 @@
   "name": "安科瑞 DDSD1352 导轨式多功能电能表",
   "codeowners": [],
   "config_flow": true,
-  "dependencies": ["modbus"],
+  "dependencies": [
+    "modbus"
+  ],
   "documentation": "https://www.acrel.cn/",
   "integration_type": "device",
   "iot_class": "local_polling",
-  "requirements": ["modbus-connection[tmodbus]==4.12.8"],
-  "version": "1.0.0",
-  "homeassistant": "2026.12.0"
+  "requirements": [
+    "modbus-connection[tmodbus]>=4.12.8"
+  ],
+  "version": "1.0.0"
 }

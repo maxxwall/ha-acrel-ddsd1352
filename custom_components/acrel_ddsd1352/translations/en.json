@@ -81,6 +81,8 @@
     }
   },
   "exceptions": {
-    "cannot_connect": "Cannot reach the meter."
+    "cannot_connect": {
+      "message": "Cannot reach the meter."
+    }
   }
 }

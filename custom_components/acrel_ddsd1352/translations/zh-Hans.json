@@ -81,6 +81,8 @@
     }
   },
   "exceptions": {
-    "cannot_connect": "无法连接电表。"
+    "cannot_connect": {
+      "message": "无法连接电表。"
+    }
   }
 }

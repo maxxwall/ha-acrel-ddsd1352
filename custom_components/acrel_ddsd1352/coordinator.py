@@ -60,26 +60,29 @@ class DDSD1352Coordinator(DataUpdateCoordinator[UpdateReport]):
         )
 
     async def _async_update_data(self) -> UpdateReport:
-        if self.data is None:
-            # 首帧重试
-            try:
-                return await self._async_poll_once()
-            except (ModbusConnectionError, ModbusTimeoutError, UpdateFailed) as err:
-                _LOGGER.debug("%s: 首次轮询失败（疑似首帧丢失），%.0fms 后重试", self.name, _FIRST_FRAME_RETRY_DELAY * 1000)
-                await asyncio.sleep(_FIRST_FRAME_RETRY_DELAY)
-                try:
-                    return await self._async_poll_once()
-                except (ModbusConnectionError, ModbusTimeoutError) as retry_err:
-                    raise UpdateFailed(f"电能表无响应: {retry_err}") from retry_err
-                except ModbusError as retry_err:
-                    raise UpdateFailed(f"MODBUS 通信错误: {retry_err}") from retry_err
-            except ModbusError as err:
-                raise UpdateFailed(f"MODBUS 通信错误: {err}") from err
+        return await self._async_poll_with_retry()
 
+    async def _async_poll_with_retry(self) -> UpdateReport:
+        """轮询一次；遇到首帧丢失类失败时重试一次。
+
+        某些 TCP 网关 / 串口服务器以及 USB-RS485 适配器会在连接建立或从空闲
+        唤醒后丢掉第一帧。这里不区分本地串口、串口转 TCP、Modbus TCP，
+        只要出现连接/超时/整块无响应就重试，覆盖网关侧的首帧丢失。
+        """
         try:
             return await self._async_poll_once()
-        except (ModbusConnectionError, ModbusTimeoutError) as err:
-            raise UpdateFailed(f"电能表无响应: {err}") from err
+        except (ModbusConnectionError, ModbusTimeoutError, UpdateFailed) as err:
+            _LOGGER.debug(
+                "%s: 轮询无响应 %s（疑似首帧丢失，含 TCP 网关），%.0fms 后重试",
+                self.name, err, _FIRST_FRAME_RETRY_DELAY * 1000,
+            )
+            await asyncio.sleep(_FIRST_FRAME_RETRY_DELAY)
+            try:
+                return await self._async_poll_once()
+            except (ModbusConnectionError, ModbusTimeoutError, UpdateFailed) as retry_err:
+                raise UpdateFailed(f"电能表无响应: {retry_err}") from retry_err
+            except ModbusError as retry_err:
+                raise UpdateFailed(f"MODBUS 通信错误: {retry_err}") from retry_err
         except ModbusError as err:
             raise UpdateFailed(f"MODBUS 通信错误: {err}") from err
 

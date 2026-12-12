@@ -47,8 +47,9 @@ WORD_ORDER_OPTIONS = [
     SelectOptionDict(value=WORD_ORDER_LITTLE, label="低字在前 (CDAB)"),
 ]
 
-# 配置探测不像运行期 coordinator 那样持续轮询，USB-RS485 首帧易丢失。
-# 这里做有限重试，并把「探测寄存器不可读」与「链路真正不通」区分开。
+# 配置探测不像运行期 coordinator 那样持续轮询，首帧易丢失。
+# 该重试对所有链路生效：本地串口、串口转 TCP、Modbus TCP 网关都包含；
+# 只有本地串口额外做 os.open 自检，网关没有本地设备节点可检查。
 _PROBE_RETRIES = 2
 _PROBE_RETRY_DELAY = 0.15
 # 探测候选寄存器：优先用实测稳定可读的基础块，最后回退到电压寄存器。
